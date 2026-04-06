@@ -1,0 +1,156 @@
+---
+name: analyze-my-writing
+description: Analyze writing samples to build or update a personal style profile. Use when the user wants to analyze their writing, build a style profile, or add new writing samples.
+argument-hint: <path to writing samples>
+allowed-tools: Read Write Bash Edit
+disable-model-invocation: true
+---
+
+# Analyze Writing Samples
+
+Extract the text from the user's writing samples, then analyze their style in depth.
+
+## Step 1: Parse the samples
+
+Check if the user specified a profile name (e.g., "--profile academic" or "save as my academic profile").
+If a profile name is given, add `--profile <name>` to the commands below.
+
+Run:
+```bash
+{{CLI_PATH}} parse $ARGUMENTS
+```
+
+If the user wants to add to an existing profile, run with `--append`:
+```bash
+{{CLI_PATH}} parse $ARGUMENTS --append --profile <name>
+```
+
+This extracts text from .txt, .md, .docx, and .pdf files and outputs JSON.
+
+### If the command fails
+
+1. **Path does not exist** — tell the user the path is wrong and ask them to check it.
+2. **No supported files found** — tell the user no .txt, .md, .docx, or .pdf files were found at that path.
+3. **No text content extracted** — tell the user the files were found but contained no readable text.
+4. **All files already analyzed** (with --append) — tell the user there are no new or changed files to process.
+
+Do NOT proceed to Step 2 if parsing fails.
+
+## Step 2: Analyze the writing style
+
+Read the extracted text carefully. For each sample, identify:
+
+### Voice
+- **Perspective**: What person do they write in? Do they shift perspectives?
+- **Tone**: What is the overall emotional quality? (e.g., conversational, authoritative, playful, somber)
+- **Formality**: Where do they fall on the formal-informal spectrum?
+- **Emotional register**: How do they convey emotion? Through word choice? Restraint? Directness?
+
+### Syntax
+- **Sentence structure**: What are their typical sentence patterns? Short and punchy? Long and flowing? Mixed?
+- **Paragraph structure**: How long are their paragraphs? Do they use single-sentence paragraphs?
+- **Active/passive ratio**: How heavily do they favor active voice? When do they use passive deliberately?
+- **Complexity**: How much subordination and nesting? Do they prefer simple or compound structures?
+
+### Cadence
+- **Rhythm**: How do they vary sentence length? Is there a pattern (e.g., long-long-short)?
+- **Transitions**: Do they use explicit transition words, or rely on paragraph breaks and thematic echoes?
+- **Pacing**: How quickly do they move through ideas? Where do they linger?
+
+### Diction
+- **Vocabulary level**: Is it accessible, technical, literary?
+- **Word preferences**: Do they favor concrete nouns? Strong verbs? What patterns emerge?
+- **Distinctive words**: What words or phrases recur across samples? (List 5-15)
+- **Avoidances**: What words or constructions do they conspicuously avoid? (List 5-15)
+
+### Framing
+- **Argument structure**: How do they build arguments? Deductive? Inductive? Anecdote-first?
+- **Openings**: How do they typically begin pieces?
+- **Closings**: How do they end? Summarize? Circle back? Leave open?
+- **Use of examples**: Many surface-level, or few deeply explored?
+
+### Stylistic Signatures
+- **Punctuation**: Em-dashes, semicolons, exclamation marks, parentheses — what are their habits?
+- **Rhetorical devices**: What devices recur? (e.g., rhetorical questions, rule of three, repetition)
+- **Humor style**: If present, what kind? (deadpan, self-deprecating, absurdist, none)
+- **Quirks**: Any distinctive mannerisms? (e.g., parenthetical asides, direct reader address)
+
+## Step 3: Produce the profile
+
+Write a JSON file to `/tmp/write-like-me-profile.json` with this exact structure:
+
+```json
+{
+  "meta": {
+    "version": "1.0",
+    "generated_at": "<ISO timestamp>",
+    "sample_count": <number>,
+    "total_word_count": <number>,
+    "sample_files": ["file1.txt", "file2.docx"]
+  },
+  "voice": {
+    "perspective": "<description>",
+    "tone": "<description>",
+    "formality": "<description>",
+    "emotional_register": "<description>"
+  },
+  "syntax": {
+    "sentence_structure": "<description>",
+    "paragraph_structure": "<description>",
+    "active_passive_ratio": "<description>",
+    "complexity": "<description>"
+  },
+  "cadence": {
+    "rhythm": "<description>",
+    "transitions": "<description>",
+    "pacing": "<description>"
+  },
+  "diction": {
+    "vocabulary_level": "<description>",
+    "word_preferences": "<description>",
+    "distinctive_words": ["word1", "word2", "..."],
+    "avoidances": ["word1", "word2", "..."]
+  },
+  "framing": {
+    "argument_structure": "<description>",
+    "openings": "<description>",
+    "closings": "<description>",
+    "use_of_examples": "<description>"
+  },
+  "stylistic_signatures": {
+    "punctuation": "<description>",
+    "rhetorical_devices": ["device1", "device2"],
+    "humor_style": "<description>",
+    "quirks": ["quirk1", "quirk2"]
+  }
+}
+```
+
+Each string field should be a specific, actionable description (1-3 sentences). Not generic observations — describe what makes THIS writer distinctive. Be concrete enough that someone could replicate the style from the description alone.
+
+## Step 4: Save the profile
+
+If a profile name was specified, include `--profile <name>`:
+```bash
+{{CLI_PATH}} save-profile /tmp/write-like-me-profile.json --profile <name>
+```
+
+Otherwise:
+```bash
+{{CLI_PATH}} save-profile /tmp/write-like-me-profile.json
+```
+
+### If the save fails
+
+1. **Profile is empty** — the JSON you wrote is missing style content. Review your analysis and regenerate `/tmp/write-like-me-profile.json` with all fields populated, then retry.
+
+Then show the user a summary of their style profile.
+
+## If updating an existing profile
+
+If the user is adding samples to an existing profile, first read the current profile:
+```bash
+{{CLI_PATH}} show --json --profile <name>
+```
+
+Then incorporate both the existing profile and the new samples into a merged profile. Strengthen patterns confirmed by new evidence, revise patterns contradicted by it, and add newly discovered patterns.

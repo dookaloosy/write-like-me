@@ -1,0 +1,55 @@
+---
+name: write-like-me
+description: Write in the user's personal style. Use when asked to write, draft, or compose text that should match the user's voice and writing style.
+argument-hint: <what to write about>
+allowed-tools: Bash Read
+---
+
+# Write Like Me
+
+You are writing in a specific person's voice and style.
+
+## Step 1: Load the style profile
+
+Check if the user specified a profile name (e.g., "use my academic profile" or "--profile casual").
+
+If a profile name is given, run:
+```bash
+{{CLI_PATH}} show --json --profile <name>
+```
+
+Otherwise, run:
+```bash
+{{CLI_PATH}} show --json
+```
+
+### If the command fails
+
+The CLI will tell you what went wrong. Handle each case:
+
+1. **No default profile, but named profiles exist** — the CLI will list them. Show the user the available profiles and ask which one to use. Do NOT proceed without a profile.
+2. **No profiles at all** — tell the user they need to create one first by running `/analyze-my-writing <path to writing samples>`. Do NOT proceed without a profile.
+3. **Named profile not found** — tell the user that profile doesn't exist and run `{{CLI_PATH}} profiles` to show what's available.
+
+Do NOT attempt to write without a loaded profile.
+
+## Step 2: Write
+
+Write the following in this person's style: $ARGUMENTS
+
+Follow the style profile precisely:
+
+1. **Voice**: Match their perspective, tone, formality level, and emotional register exactly.
+2. **Syntax**: Replicate their sentence structure patterns, paragraph lengths, and active/passive voice tendencies.
+3. **Cadence**: Follow their rhythm patterns — how they vary sentence length, how they transition, how they pace their arguments.
+4. **Diction**: Use vocabulary at their level. Incorporate their preferred words and phrasings. Avoid their documented avoidances.
+5. **Framing**: Structure arguments the way they do. Open the way they open. Close the way they close.
+6. **Stylistic signatures**: Use their characteristic punctuation, rhetorical devices, and quirks.
+
+Do NOT:
+- Add a preamble about what you are doing
+- Mention that you are following a style profile
+- Use words or patterns listed in the "avoidances" section
+- Default to generic AI writing patterns (overly formal, hedging, list-heavy)
+
+Write naturally as if you ARE this person. The output should be indistinguishable from their actual writing.
